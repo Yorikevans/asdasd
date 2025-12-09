@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Анимация велосипеда</title>
+    <style>
+        body {
+            margin: 0;
+            background: linear-gradient(to bottom, #87CEEB 70%, #f0f0f0 100%);
+            overflow: hidden;
+            font-family: Arial, sans-serif;
+        }
+
+        /* Анимация движения велосипеда */
+        @keyframes ride {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(1200px); }
+        }
+
+        /* Анимация педалей */
+        @keyframes pedal {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Анимация спиц колес */
+        @keyframes spokes {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Анимация человека идет */
+        @keyframes walk {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(200px); }
+        }
+
+        /* Анимация ног при ходьбе */
+        @keyframes legMove {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(25deg); }
+        }
+
+        /* Анимация рук при ходьбе */
+        @keyframes armMove {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(-15deg); }
+        }
+
+        /* Анимация облаков */
+        @keyframes cloudFloat {
+            0% { transform: translateX(-100px); }
+            100% { transform: translateX(2000px); }
+        }
+
+        /* Основные анимации */
+        #bicycle-group {
+            animation: ride 8s ease-in-out forwards;
+        }
+
+        .pedals {
+            transform-origin: center;
+            animation: pedal 0.8s linear infinite;
+        }
+
+        .wheel-spokes {
+            transform-origin: center;
+            animation: spokes 0.8s linear infinite;
+        }
+
+        /* Остановка анимаций после прибытия */
+        #bicycle-group.stopped .pedals,
+        #bicycle-group.stopped .wheel-spokes {
+            animation-play-state: paused;
+        }
+
+        /* Анимация человека */
+        #person-walk {
+            opacity: 0;
+        }
+
+        #person-walk.walking {
+            opacity: 1;
+            animation: walk 3s linear forwards;
+        }
+
+        .leg {
+            transform-origin: top center;
+        }
+
+        .arm {
+            transform-origin: top center;
+        }
+
+        #person-walk.walking .left-leg {
+            animation: legMove 0.6s ease-in-out infinite;
+        }
+
+        #person-walk.walking .right-leg {
+            animation: legMove 0.6s ease-in-out infinite;
+            animation-delay: 0.3s;
+        }
+
+        #person-walk.walking .left-arm {
+            animation: armMove 0.6s ease-in-out infinite;
+        }
+
+        #person-walk.walking .right-arm {
+            animation: armMove 0.6s ease-in-out infinite;
+            animation-delay: 0.3s;
+        }
+
+        .cloud {
+            animation: cloudFloat 40s linear infinite;
+        }
+
+        #cloud1 { animation-delay: 0s; }
+        #cloud2 { animation-delay: -10s; }
+        #cloud3 { animation-delay: -20s; }
+
+        /* Светофор */
+        .traffic-light-red {
+            fill: red;
+            opacity: 1;
+        }
+
+        .traffic-light-yellow {
+            fill: orange;
+            opacity: 0.3;
+        }
+
+        .traffic-light-green {
+            fill: green;
+            opacity: 0.3;
+        }
+
+        .traffic-light-red.active {
+            opacity: 1;
+        }
+
+        .traffic-light-green.active {
+            opacity: 1;
+        }
+
+        /* Инструкция */
+        #instruction {
+            font-size: 20px;
+            fill: #333;
+            font-weight: bold;
+        }
+
+        /* Анимация двери */
+        .door {
+            transition: transform 0.5s ease-in-out;
+        }
+
+        .door.open {
+            transform: translateX(50px);
+        }
+
+        /* Сообщение о завершении */
+        #completion-message {
+            opacity: 0;
+            transition: opacity 1s ease-in-out;
+        }
+
+        #completion-message.visible {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <svg width="1920" height="1080">
+        <!-- Фон с облаками -->
+        <g class="clouds">
+            <g id="cloud1" class="cloud">
+                <ellipse cx="-50" cy="100" rx="80" ry="30" fill="white" opacity="0.9" />
+                <ellipse cx="-20" cy="110" rx="60" ry="25" fill="white" opacity="0.9" />
+                <ellipse cx="-80" cy="110" rx="60" ry="25" fill="white" opacity="0.9" />
+            </g>
+            <g id="cloud2" class="cloud">
+                <ellipse cx="300" cy="80" rx="60" ry="25" fill="white" opacity="0.8" />
+                <ellipse cx="320" cy="90" rx="50" ry="20" fill="white" opacity="0.8" />
+            </g>
+            <g id="cloud3" class="cloud">
+                <ellipse cx="600" cy="120" rx="70" ry="28" fill="white" opacity="0.85" />
+                <ellipse cx="630" cy="130" rx="60" ry="23" fill="white" opacity="0.85" />
+            </g>
+        </g>
+
+        <!-- Солнце -->
+        <circle cx="1800" cy="100" r="50" fill="gold" />
+        <circle cx="1800" cy="100" r="55" fill="gold" opacity="0.3">
+            <animate attributeName="r" values="55;60;55" dur="2s" repeatCount="indefinite" />
+        </circle>
+
+        <!-- Горы на заднем плане -->
+        <polygon points="0,400 300,200 600,350 900,250 1200,400 1500,300 1920,450 1920,600 0,600" fill="#5D8AA8" opacity="0.4" />
+
+        <!-- Дорога -->
+        <rect x="0" y="650" width="1920" height="100" fill="#444" />
+
+        <!-- Разметка дороги -->
+        <g id="road-markings">
+            <rect class="road-dash" x="50" y="695" width="100" height="10" fill="yellow" />
+            <rect class="road-dash" x="250" y="695" width="100" height="10" fill="yellow" />
+            <rect class="road-dash" x="450" y="695" width="100" height="10" fill="yellow" />
+            <rect class="road-dash" x="650" y="695" width="100" height="10" fill="yellow" />
+            <rect class="road-dash" x="850" y="695" width="100" height="10" fill="yellow" />
+            <rect class="road-dash" x="1050" y="695" width="100" height="10" fill="yellow" />
+            <rect class="road-dash" x="1250" y="695" width="100" height="10" fill="yellow" />
+            <rect class="road-dash" x="1450" y="695" width="100" height="10" fill="yellow" />
+            <rect class="road-dash" x="1650" y="695" width="100" height="10" fill="yellow" />
+            <rect class="road-dash" x="1850" y="695" width="100" height="10" fill="yellow" />
+        </g>
+
+        <!-- Тротуар -->
+        <rect x="0" y="620" width="1920" height="30" fill="#AAA" />
+
+        <!-- Здание -->
+        <g id="building" transform="translate(1400, 400)">
+            <rect x="0" y="0" width="200" height="250" fill="#8B7355" />
+            <!-- Дверь -->
+            <g class="door" id="building-door">
+                <rect x="50" y="200" width="50" height="50" fill="#654321" />
+                <circle cx="95" cy="225" r="3" fill="gold" />
+            </g>
+            <!-- Окна -->
+            <rect x="30" y="50" width="40" height="40" fill="#87CEEB" stroke="#333" stroke-width="2" />
+            <line x1="50" y1="50" x2="50" y2="90" stroke="#333" stroke-width="2" />
+            <line x1="30" y1="70" x2="70" y2="70" stroke="#333" stroke-width="2" />
+
+            <rect x="130" y="50" width="40" height="40" fill="#87CEEB" stroke="#333" stroke-width="2" />
+            <line x1="150" y1="50" x2="150" y2="90" stroke="#333" stroke-width="2" />
+            <line x1="130" y1="70" x2="170" y2="70" stroke="#333" stroke-width="2" />
+
+            <rect x="30" y="120" width="40" height="40" fill="#87CEEB" stroke="#333" stroke-width="2" />
+            <line x1="50" y1="120" x2="50" y2="160" stroke="#333" stroke-width="2" />
+            <line x1="30" y1="140" x2="70" y2="140" stroke="#333" stroke-width="2" />
+
+            <rect x="130" y="120" width="40" height="40" fill="#87CEEB" stroke="#333" stroke-width="2" />
+            <line x1="150" y1="120" x2="150" y2="160" stroke="#333" stroke-width="2" />
+            <line x1="130" y1="140" x2="170" y2="140" stroke="#333" stroke-width="2" />
+
+            <!-- Крыша -->
+            <polygon points="0,0 200,0 100,-50" fill="#A52A2A" />
+            <rect x="90" y="-60" width="20" height="10" fill="#8B0000" />
+        </g>
+
+        <!-- Светофор -->
+        <g id="traffic-light" transform="translate(1300, 500)">
+            <rect x="0" y="0" width="30" height="100" fill="#333" rx="5" />
+            <circle id="red-light" cx="15" cy="20" r="10" class="traffic-light-red active" />
+            <circle id="yellow-light" cx="15" cy="50" r="10" class="traffic-light-yellow" />
+            <circle id="green-light" cx="15" cy="80" r="10" class="traffic-light-green" />
+            <rect x="10" y="-150" width="10" height="150" fill="#555" />
+        </g>
+
+        <!-- Велосипед с колесами -->
+        <g id="bicycle-group">
+            <!-- Заднее колесо -->
+            <g class="back-wheel">
+                <circle cx="150" cy="230" r="30" fill="#333" stroke="#666" stroke-width="2" />
+                <circle cx="150" cy="230" r="28" fill="none" stroke="#888" stroke-width="1" />
+                <g class="wheel-spokes" transform="translate(150, 230)">
+                    <line x1="0" y1="-25" x2="0" y2="25" stroke="#AAA" stroke-width="1.5" />
+                    <line x1="-25" y1="0" x2="25" y2="0" stroke="#AAA" stroke-width="1.5" />
+                    <line x1="-18" y1="-18" x2="18" y2="18" stroke="#AAA" stroke-width="1.5" />
+                    <line x1="18" y1="-18" x2="-18" y2="18" stroke="#AAA" stroke-width="1.5" />
+                </g>
+                <circle cx="150" cy="230" r="5" fill="#444" />
+            </g>
+
+            <!-- Переднее колесо -->
+            <g class="front-wheel">
+                <circle cx="250" cy="230" r="30" fill="#333" stroke="#666" stroke-width="2" />
+                <circle cx="250" cy="230" r="28" fill="none" stroke="#888" stroke-width="1" />
+                <g class="wheel-spokes" transform="translate(250, 230)">
+                    <line x1="0" y1="-25" x2="0" y2="25" stroke="#AAA" stroke-width="1.5" />
+                    <line x1="-25" y1="0" x2="25" y2="0" stroke="#AAA" stroke-width="1.5" />
+                    <line x1="-18" y1="-18" x2="18" y2="18" stroke="#AAA" stroke-width="1.5" />
+                    <line x1="18" y1="-18" x2="-18" y2="18" stroke="#AAA" stroke-width="1.5" />
+                </g>
+                <circle cx="250" cy="230" r="5" fill="#444" />
+            </g>
+
+            <!-- Рама велосипеда -->
+            <g class="frame">
+                <line x1="150" y1="200" x2="200" y2="150" stroke="#2C3E50" stroke-width="8" stroke-linecap="round" />
+                <line x1="200" y1="150" x2="250" y2="200" stroke="#2C3E50" stroke-width="8" stroke-linecap="round" />
+                <line x1="150" y1="200" x2="250" y2="200" stroke="#2C3E50" stroke-width="8" stroke-linecap="round" />
+                <line x1="197" y1="150" x2="197" y2="230" stroke="#2C3E50" stroke-width="6" stroke-linecap="round" />
+                <line x1="150" y1="200" x2="197" y2="230" stroke="#2C3E50" stroke-width="6" stroke-linecap="round" />
+                <line x1="250" y1="200" x2="197" y2="230" stroke="#2C3E50" stroke-width="6" stroke-linecap="round" />
+            </g>
+
+            <!-- Руль и вилка -->
+            <line x1="250" y1="200" x2="250" y2="120" stroke="#2C3E50" stroke-width="4" stroke-linecap="round" />
+            <line x1="240" y1="120" x2="270" y2="120" stroke="#444" stroke-width="6" stroke-linecap="round" />
+            <circle cx="240" cy="120" r="4" fill="#666" />
+            <circle cx="270" cy="120" r="4" fill="#666" />
+
+            <!-- Седло -->
+            <ellipse cx="197" cy="145" rx="15" ry="6" fill="#654321" />
+            <rect x="195" y="145" width="4" height="15" fill="#444" />
+
+            <!-- Педали -->
+            <g class="pedals" transform="translate(197, 218)">
+                <circle cx="0" cy="0" r="3" fill="#444" />
+                <line x1="0" y1="0" x2="-12" y2="0" stroke="#666" stroke-width="3" />
+                <line x1="0" y1="0" x2="12" y2="0" stroke="#666" stroke-width="3" />
+                <rect x="-15" y="-3" width="6" height="6" fill="#333" rx="1" />
+                <rect x="9" y="-3" width="6" height="6" fill="#333" rx="1" />
+            </g>
+
+            <!-- Человек на велосипеде -->
+            <g class="rider">
+                <!-- Голова -->
+                <circle cx="210" cy="100" r="15" fill="#FFD7A8" stroke="#333" stroke-width="2" />
+                <!-- Шлем -->
+                <path d="M 195,100 Q 210,85 225,100" fill="#E74C3C" stroke="#C0392B" stroke-width="2" />
+                <!-- Глаза -->
+                <circle cx="207" cy="100" r="2" fill="#333" />
+                <circle cx="213" cy="100" r="2" fill="#333" />
+                <!-- Тело -->
+                <rect x="205" y="115" width="10" height="35" fill="#3498DB" rx="3" />
+                <!-- Руки на руле -->
+                <line x1="210" y1="120" x2="240" y2="120" stroke="#FFD7A8" stroke-width="4" stroke-linecap="round" />
+                <line x1="210" y1="120" x2="270" y2="120" stroke="#FFD7A8" stroke-width="4" stroke-linecap="round" />
+                <!-- Ноги -->
+                <line x1="210" y1="150" x2="197" y2="200" stroke="#2C3E50" stroke-width="5" stroke-linecap="round" />
+                <line x1="210" y1="150" x2="197" y2="218" stroke="#FFD7A8" stroke-width="4" stroke-linecap="round" />
+            </g>
+        </g>
+
+        <!-- Человек идет (появляется после остановки) -->
+        <g id="person-walk" transform="translate(1200, 580)">
+            <!-- Голова -->
+            <circle cx="0" cy="0" r="15" fill="#FFD7A8" stroke="#333" stroke-width="2" />
+            <!-- Тело -->
+            <rect x="-5" y="15" width="10" height="40" fill="#3498DB" rx="3" />
+
+            <!-- Руки -->
+            <line class="left-arm arm" x1="-5" y1="20" x2="-18" y2="35" stroke="#FFD7A8" stroke-width="4" stroke-linecap="round" />
+            <line class="right-arm arm" x1="5" y1="20" x2="18" y2="35" stroke="#FFD7A8" stroke-width="4" stroke-linecap="round" />
+
+            <!-- Ноги -->
+            <line class="left-leg leg" x1="-3" y1="55" x2="-10" y2="80" stroke="#2C3E50" stroke-width="5" stroke-linecap="round" />
+            <line class="right-leg leg" x1="3" y1="55" x2="10" y2="80" stroke="#2C3E50" stroke-width="5" stroke-linecap="round" />
+        </g>
+
+        <!-- Инструкция -->
+        <text id="instruction" x="50" y="50">
+            Велосипедист едет к зданию, затем идет внутрь
+        </text>
+
+        <!-- Сообщение после завершения -->
+        <text id="completion-message" x="750" y="300" font-size="40" fill="#27AE60" font-weight="bold" text-anchor="middle">
+            Доставка завершена! ✓
+        </text>
+    </svg>
+
+    <script>
+        // Управление анимацией
+        const bicycleGroup = document.getElementById('bicycle-group');
+        const personWalk = document.getElementById('person-walk');
+        const buildingDoor = document.getElementById('building-door');
+        const completionMessage = document.getElementById('completion-message');
+        const redLight = document.getElementById('red-light');
+        const greenLight = document.getElementById('green-light');
+
+        // Остановка велосипеда и запуск анимации человека
+        setTimeout(() => {
+            // Остановка анимаций велосипеда
+            bicycleGroup.classList.add('stopped');
+
+            // Смена светофора на зеленый
+            redLight.classList.remove('active');
+            redLight.style.opacity = '0.3';
+            greenLight.classList.add('active');
+            greenLight.style.opacity = '1';
+        }, 8000);
+
+        // Человек выходит из велосипеда и идет к зданию
+        setTimeout(() => {
+            personWalk.classList.add('walking');
+        }, 8500);
+
+        // Открытие двери
+        setTimeout(() => {
+            buildingDoor.classList.add('open');
+        }, 11000);
+
+        // Человек входит в здание (исчезает)
+        setTimeout(() => {
+            personWalk.style.opacity = '0';
+            personWalk.style.transition = 'opacity 0.5s';
+        }, 11500);
+
+        // Закрытие двери
+        setTimeout(() => {
+            buildingDoor.classList.remove('open');
+        }, 12000);
+
+        // Показ сообщения о завершении
+        setTimeout(() => {
+            completionMessage.classList.add('visible');
+        }, 12500);
+
+        // Анимация разметки дороги
+        const roadDashes = document.querySelectorAll('.road-dash');
+        let dashOffset = 0;
+
+        function animateRoadDashes() {
+            dashOffset -= 5;
+            roadDashes.forEach(dash => {
+                const currentX = parseFloat(dash.getAttribute('x'));
+                let newX = currentX - 5;
+                if (newX < -150) {
+                    newX = 1920;
+                }
+                dash.setAttribute('x', newX);
+            });
+            requestAnimationFrame(animateRoadDashes);
+        }
+
+        // Запуск анимации разметки
+        setTimeout(() => {
+            animateRoadDashes();
+        }, 0);
+
+        // Остановка разметки когда велосипед останавливается
+        setTimeout(() => {
+            dashOffset = 0;
+        }, 8000);
+    </script>
+</body>
+</html>
